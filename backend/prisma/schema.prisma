@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum cashXType {
+  DEPOSIT
+  WITHDRAWAL
+  ORDER_LOCK
+  ORDER_UNLOCK
+  TRADE_BUY
+  TRADE_SELL
+}
+
+model User {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  hashedPassword String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  wallet         Wallet?
+}
+
+model Wallet {
+  id               String            @id @default(uuid())
+  userId           String            @unique
+  available        BigInt            @default(0)
+  locked           BigInt            @default(0)
+  updatedAt        DateTime          @updatedAt
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cashTransactions CashTransaction[]
+}
+
+model CashTransaction {
+  id           String    @id @default(uuid())
+  walletId     String
+  type         cashXType
+  amount       BigInt
+  balanceAfter BigInt
+  referenceId  String?
+  wallet       Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+
+  @@index([walletId, createdAt])
+}
