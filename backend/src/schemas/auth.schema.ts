@@ -1,5 +1,4 @@
 import z from "zod";
-import { email } from "zod/mini";
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be atlest 2 character").max(60),
