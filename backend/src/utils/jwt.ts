@@ -8,6 +8,9 @@ const TOKEN_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000;
 interface TokenPayload {
   userId: string;
 }
+export const signAuthToken = (userId: string): string => {
+  return jwt.sign({ userId }, config.JWT_SECRET, { expiresIn: "7d" });
+};
 
 export const verifyAuthToken = (token: string): TokenPayload => {
   const decoded = jwt.verify(token, config.JWT_SECRET);
