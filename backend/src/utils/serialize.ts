@@ -2,7 +2,7 @@ interface WalletLike {
   id: string;
   available: bigint;
   locked: bigint;
-  updateAt: Date;
+  updatedAt: Date;
 }
 
 export const serializedWallet = (wallet: WalletLike) => {
@@ -11,7 +11,6 @@ export const serializedWallet = (wallet: WalletLike) => {
     avaiable: wallet.available.toString(),
     locked: wallet.locked.toString(),
     total: (wallet.available + wallet.locked).toString(),
-    updatedAt: wallet.updateAt.toISOString(),
+    updatedAt: wallet.updatedAt.toISOString(),
   };
 };
-
