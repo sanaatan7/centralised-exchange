@@ -28,6 +28,7 @@ export const requireAuth = (
   try {
     const payload = verifyAuthToken(token);
     req.userId = payload.userId;
+    next();
   } catch {
     throw new AppError(
       401,
