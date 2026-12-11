@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/errorHandler";
 import { config } from "../config/config";
 import { prisma } from "./lib/prisma";
+import { authRouter } from "./routes/auth.routes";
 
 export const app = express();
 app.use(express.json());
@@ -25,6 +26,8 @@ app.get("/api/health", async (_req, res) => {
     },
   });
 });
+
+app.use("/api/auth", authRouter);
 
 app.use(errorHandler);
 app.use((_req, res) => {
