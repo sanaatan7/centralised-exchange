@@ -32,3 +32,39 @@ export const depositFunds = async (userId: string, amount: bigint) => {
     };
   });
 };
+
+export const withdrawfunds = async (userId: string, amount: bigint) => {
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.wallet.updateMany({
+      where: {
+        userId,
+        available: { gte: amount },
+      },
+      data: {
+        available: { decrement: amount },
+      },
+    });
+    if (updated.count === 0) {
+      throw new AppError(
+        400,
+        "INSUFFICIENT_FUNDS",
+        "Insufficient available balance",
+      );
+    }
+    const wallet = await tx.wallet.findUniqueOrThrow({
+      where: { userId },
+    });
+    const transaction = await tx.cashTransaction.create({
+      data: {
+        walletId: wallet.id,
+        type: "WITHDRAWAL",
+        amount,
+        balanceAfter: wallet.available,
+      },
+    });
+    return {
+      wallet: serializedWallet(wallet),
+      transaction: serializeCashTransaction(transaction),
+    };
+  });
+};
