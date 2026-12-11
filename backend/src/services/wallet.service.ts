@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import type { TransactionsQuery } from "../schemas/wallet.schema";
 import { AppError } from "../utils/AppError";
 import { serializeCashTransaction, serializedWallet } from "../utils/serialize";
 
@@ -68,3 +69,5 @@ export const withdrawfunds = async (userId: string, amount: bigint) => {
     };
   });
 };
+
+export const getTransactions = async(userId: string,query: TransactionsQuery)
