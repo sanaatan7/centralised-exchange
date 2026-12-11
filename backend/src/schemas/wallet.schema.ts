@@ -20,4 +20,4 @@ export const transactionsQuerySchema = z.object({
 });
 
 export type CashTransferInput = z.infer<typeof cashTransferSchema>;
-export type TransactionsQuery = z.infer<typeof transactionsQuerySchema>
+export type TransactionsQuery = z.infer<typeof transactionsQuerySchema>;
