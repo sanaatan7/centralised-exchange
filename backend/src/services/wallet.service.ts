@@ -70,4 +70,36 @@ export const withdrawfunds = async (userId: string, amount: bigint) => {
   });
 };
 
-export const getTransactions = async(userId: string,query: TransactionsQuery)
+export const getTransactions = async (
+  userId: string,
+  query: TransactionsQuery,
+) => {
+  const wallet = await prisma.wallet.findUnique({
+    where: {
+      userId,
+    },
+    select: { id: true },
+  });
+  if (!wallet) {
+    throw new AppError(404, "WALLET-NOT_FOUND", "wallet not found");
+  }
+  const rows = await prisma.cashTransaction.findMany({
+    where: { walletId: wallet.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: query.limit + 1,
+    ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
+  });
+
+  const hasMore = rows.length > query.limit;
+  const items = hasMore ? rows.slice(0, query.limit) : rows;
+  const nextCursor = hasMore ? items[items.length - 1]!.id : null;
+
+  return {
+    transactions: items.map(serializeCashTransaction),
+    pagination: {
+      limit: query.limit,
+      hasMore,
+      nextCursor,
+    },
+  };
+};
