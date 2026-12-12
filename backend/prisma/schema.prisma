@@ -15,6 +15,7 @@ datasource db {
 enum cashXType {
   DEPOSIT
   WITHDRAWAL
+  IPO_BUY
   ORDER_LOCK
   ORDER_UNLOCK
   TRADE_BUY
@@ -22,13 +23,14 @@ enum cashXType {
 }
 
 model User {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   name           String
-  email          String   @unique
+  email          String    @unique
   hashedPassword String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
   wallet         Wallet?
+  holdings       Holding[]
 }
 
 model Wallet {
@@ -52,4 +54,33 @@ model CashTransaction {
   createdAt    DateTime  @default(now())
 
   @@index([walletId, createdAt])
+}
+
+model Stock {
+  id                 String    @id @default(uuid())
+  symbol             String    @unique
+  name               String
+  sector             String
+  ipoPrice           BigInt
+  lastPrice          BigInt
+  totalVolume        Int
+  ipoSharesRemaining Int
+  idActive           Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  holdings           Holding[]
+}
+
+model Holding {
+  id          String @id @default(uuid())
+  userId      String
+  stockId     String
+  available   Int    @default(0)
+  locked      Int    @default(0)
+  avgBuyPrice BigInt @default(0)
+  stock       Stock  @relation(fields: [stockId], references: [id])
+  user        User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, stockId])
+  @@index([userId])
 }
