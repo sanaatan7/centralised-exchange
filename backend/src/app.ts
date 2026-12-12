@@ -5,6 +5,7 @@ import { errorHandler } from "./middlewares/errorHandler";
 import { config } from "../config/config";
 import { prisma } from "./lib/prisma";
 import { authRouter } from "./routes/auth.routes";
+import { walletRouter } from "./routes/wallet.routes";
 
 export const app = express();
 app.use(express.json());
@@ -28,7 +29,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
-
+app.use("/api/wallet", walletRouter);
 app.use(errorHandler);
 app.use((_req, res) => {
   res.status(404).json({
@@ -36,4 +37,3 @@ app.use((_req, res) => {
     error: { code: "NOT_FOUND", message: "Route not found" },
   });
 });
-
