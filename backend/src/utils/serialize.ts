@@ -29,7 +29,7 @@ export const serializeCashTransaction = (tx: cashtransactionLike) => {
     id: tx.id,
     type: tx.type,
     amount: tx.amount.toString(),
-    balanceAfter: tx.referenceId,
+    balanceAfter: tx.balanceAfter.toString(),
     createdAt: tx.createdAt.toISOString(),
   };
 };
